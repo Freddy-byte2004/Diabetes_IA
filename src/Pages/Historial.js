@@ -6,6 +6,37 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getAll as getAllPacientes } from "../services/pacienteService";
 import { fetchFullHistorial, generateHistorialXlsBlob } from "../services/historialService";
 
+const formatearFechaAnalisis = (fecha) => {
+  if (!fecha) return "No disponible";
+
+  const valor = String(fecha).trim();
+
+  // Si viene solo fecha (YYYY-MM-DD) o medianoche exacta (00:00:00), mostrar solo DD/MM/YYYY
+  const soloFechaMatch = valor.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ]00:00:00(?:\.0+)?(?:Z|[+-]\d{2}:?\d{2})?)?$/);
+  if (soloFechaMatch) {
+    const [, anio, mes, dia] = soloFechaMatch;
+    return `${dia}/${mes}/${anio}`;
+  }
+
+  const fechaObj = new Date(fecha);
+  if (Number.isNaN(fechaObj.getTime())) {
+    return valor;
+  }
+
+  const pad = (n) => String(n).padStart(2, "0");
+  const dia = pad(fechaObj.getDate());
+  const mes = pad(fechaObj.getMonth() + 1);
+  const anio = fechaObj.getFullYear();
+  const horas = fechaObj.getHours();
+  const minutos = fechaObj.getMinutes();
+
+  if (horas === 0 && minutos === 0 && fechaObj.getSeconds() === 0) {
+    return `${dia}/${mes}/${anio}`;
+  }
+
+  return `${dia}/${mes}/${anio} ${pad(horas)}:${pad(minutos)}`;
+};
+
 function Historial(){
 const [datos, setDatos]= useState([]);
 const [nombreUsuario, setNombreUsuario] = useState('');
@@ -115,7 +146,7 @@ const obtenerDatos=useCallback(async ()=>{
         funcion_de_herencia: usuarioData.funcion_de_herencia,
         edad: usuarioData.edad,
         probabilidad_diabetes: usuarioData.probabilidad_diabetes,
-        fecha_de_analisis: usuarioData.fecha_de_analisis
+        fecha_de_analisis: formatearFechaAnalisis(usuarioData.fecha_de_analisis)
       }));
 
       setDatos(formattedData);

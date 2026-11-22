@@ -464,7 +464,7 @@ function Pacientes() {
 							</label>
 
 							<label>
-								Fecha de diagnóstico
+								Fecha del primer diagnóstico
 								<input
 									type="date"
 									name="fecha_de_diagnostico"
