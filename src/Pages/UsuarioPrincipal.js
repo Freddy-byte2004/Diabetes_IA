@@ -1,7 +1,7 @@
 
 import '../css/UsuarioPrincipal.css';
-import {Navbar} from '../Componentes/Navbar';
-import {ProbabilityDonut} from '../Componentes/barraDonat.js';
+import { Navbar } from '../Componentes/Navbar';
+import { ProbabilityDonut } from '../Componentes/barraDonat.js';
 import { Barra } from '../Componentes/barra.js';
 import { useMemo, useRef, useState } from 'react';
 import { getAll as getAllPacientes } from '../services/pacienteService';
@@ -11,11 +11,10 @@ import AlertMessage from '../Componentes/AlertMessage.js';
 import PedigreeCalculator from '../Componentes/PedigreeCalculator.js';
 
 import '../css/input.css'
-function UsuarioPrincipal(){
-   const [probability, setProbability] = useState(0);
-   let ID_usuario;
-    const hoy= new Date();
-    const Fecha_de_analisis= hoy.toISOString().split('T')[0];
+function UsuarioPrincipal() {
+    const [probability, setProbability] = useState(0);
+    let ID_usuario;
+    const hoy = new Date();
     const [pacientes, setPacientes] = useState([]);
     const [id_paciente, setId_paciente] = useState('');
     const [busquedaPaciente, setBusquedaPaciente] = useState('');
@@ -30,9 +29,9 @@ function UsuarioPrincipal(){
     const [herencia_diabetica, setHerencia_diabetica] = useState('');
     const [edad, setEdad] = useState('');
     const [probabilidad_mensaje, setProbabilidad_mensaje] = useState(0);
-    const [mensaje, setMensaje] = useState(''); 
-    
-    const [typeMessage,setTypeMessage]= useState('');
+    const [mensaje, setMensaje] = useState('');
+
+    const [typeMessage, setTypeMessage] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
 
 
@@ -152,9 +151,9 @@ function UsuarioPrincipal(){
 
     function handleEdadChange(event) {
         setEdad(event.target.value);
-       
+
     }
-     useEffect(() => {
+    useEffect(() => {
         async function cargarDatosIniciales() {
             try {
                 const id_institucion = localStorage.getItem('id_institucion');
@@ -210,7 +209,7 @@ function UsuarioPrincipal(){
         };
     }, []);
 
-    async function onSubmit(event) {  
+    async function onSubmit(event) {
         event.preventDefault();
 
         const embarazosValor = esPacienteMasculino ? '0' : n_embarazos;
@@ -240,11 +239,11 @@ function UsuarioPrincipal(){
         }
 
         setIsSubmitting(true);
-      
-      
+
+
         try {
-           
-        
+
+
         } catch (err) {
             console.log(err);
             setMensaje("No se pudo obtener el usuario.");
@@ -255,7 +254,7 @@ function UsuarioPrincipal(){
 
         try {
             const res = await createAnalysis({
-           
+
                 id_paciente: Number(id_paciente),
                 glucosa: Number(indice_glucosa),
                 insulina: Number(nivel_insulina),
@@ -265,8 +264,7 @@ function UsuarioPrincipal(){
                 indice_de_masa_corporal: Number(indice_masa_corporal),
                 funcion_de_herencia: Number(herencia_diabetica),
                 edad: Number(edad),
-                fecha_de_analisis: Fecha_de_analisis,
-              
+
             });
             const nuevaProbabilidad = await getProbability(id_paciente);
             if (nuevaProbabilidad && nuevaProbabilidad.probabilidad_diabetes !== undefined) {
@@ -293,7 +291,7 @@ function UsuarioPrincipal(){
             setIsSubmitting(false);
         }
     }
-    return(
+    return (
 
         <div className='Contenedor-principal'>
             <AlertMessage message={mensaje} type={typeMessage} onClose={() => setMensaje('')} />
@@ -305,96 +303,96 @@ function UsuarioPrincipal(){
                     </div>
                 )}
                 <div className="navbar-container-dashboard">
-                <Navbar />
+                    <Navbar />
                 </div>
-        
+
                 <div className='contendor-formulario'>
-                    
+
                     <form className='Formulario' onSubmit={onSubmit}>
                         <h1> Entrada de datos clinicos</h1>
-                            <div className='unit-input-group select-paciente-group'>
-                                <div className='select-paciente-buscador' ref={buscadorPacienteRef}>
-                                    <input
-                                        type='text'
-                                        value={busquedaPaciente}
-                                        onChange={handlePacienteBusquedaChange}
-                                        onFocus={() => setMostrarOpcionesPaciente(true)}
-                                        className='input-field input-con-unidad select-paciente'
-                                        placeholder='Selecciona o busca un paciente'
-                                        autoComplete='off'
-                                        aria-label='Seleccionar paciente'
-                                    />
-                                    {mostrarOpcionesPaciente && (
-                                        <ul className='select-paciente-opciones' role='listbox'>
-                                            {pacientesFiltrados.length > 0 ? (
-                                                pacientesFiltrados.map((paciente) => {
-                                                    const nombreCompleto = `${paciente.nombre || ''} ${paciente.apellido || ''}`.trim() || 'Paciente';
-                                                    return (
-                                                        <li
-                                                            key={paciente.id_paciente}
-                                                            role='option'
-                                                            aria-selected={String(id_paciente) === String(paciente.id_paciente)}
-                                                            tabIndex={0}
-                                                            onMouseDown={() => seleccionarPaciente(paciente)}
-                                                            onKeyDown={(event) => {
-                                                                if (event.key === 'Enter') {
-                                                                    seleccionarPaciente(paciente);
-                                                                }
-                                                            }}
-                                                        >
-                                                            {nombreCompleto}
-                                                        </li>
-                                                    );
-                                                })
-                                            ) : (
-                                                <li className='select-paciente-sin-resultados' role='option' aria-selected='false' aria-disabled='true'>
-                                                    Sin resultados
-                                                </li>
-                                            )}
-                                        </ul>
-                                    )}
-                                </div>
+                        <div className='unit-input-group select-paciente-group'>
+                            <div className='select-paciente-buscador' ref={buscadorPacienteRef}>
+                                <input
+                                    type='text'
+                                    value={busquedaPaciente}
+                                    onChange={handlePacienteBusquedaChange}
+                                    onFocus={() => setMostrarOpcionesPaciente(true)}
+                                    className='input-field input-con-unidad select-paciente'
+                                    placeholder='Selecciona o busca un paciente'
+                                    autoComplete='off'
+                                    aria-label='Seleccionar paciente'
+                                />
+                                {mostrarOpcionesPaciente && (
+                                    <ul className='select-paciente-opciones' role='listbox'>
+                                        {pacientesFiltrados.length > 0 ? (
+                                            pacientesFiltrados.map((paciente) => {
+                                                const nombreCompleto = `${paciente.nombre || ''} ${paciente.apellido || ''}`.trim() || 'Paciente';
+                                                return (
+                                                    <li
+                                                        key={paciente.id_paciente}
+                                                        role='option'
+                                                        aria-selected={String(id_paciente) === String(paciente.id_paciente)}
+                                                        tabIndex={0}
+                                                        onMouseDown={() => seleccionarPaciente(paciente)}
+                                                        onKeyDown={(event) => {
+                                                            if (event.key === 'Enter') {
+                                                                seleccionarPaciente(paciente);
+                                                            }
+                                                        }}
+                                                    >
+                                                        {nombreCompleto}
+                                                    </li>
+                                                );
+                                            })
+                                        ) : (
+                                            <li className='select-paciente-sin-resultados' role='option' aria-selected='false' aria-disabled='true'>
+                                                Sin resultados
+                                            </li>
+                                        )}
+                                    </ul>
+                                )}
                             </div>
-                            <div className='unit-input-group'>
-                                <input type="number" min="0" placeholder="Numero de embarazos" value={esPacienteMasculino ? '0' : n_embarazos} onChange={handleN_embarazosChange} onKeyDown={bloquearSignoNegativo} readOnly={esPacienteMasculino} aria-readonly={esPacienteMasculino} className='input-field input-con-unidad' required onInvalid={setNumeroValidationMessage} onInput={clearValidationMessage} />
-                               
+                        </div>
+                        <div className='unit-input-group'>
+                            <input type="number" min="0" placeholder="Numero de embarazos" value={esPacienteMasculino ? '0' : n_embarazos} onChange={handleN_embarazosChange} onKeyDown={bloquearSignoNegativo} readOnly={esPacienteMasculino} aria-readonly={esPacienteMasculino} className='input-field input-con-unidad' required onInvalid={setNumeroValidationMessage} onInput={clearValidationMessage} />
+
+                        </div>
+                        <div className='unit-input-group'>
+                            <input type="number" min="0" step="any" placeholder="Indice de glucosa" value={indice_glucosa} onChange={handleIndiceGlucosaChange} onKeyDown={bloquearSignoNegativo} className='input-field input-con-unidad' required onInvalid={setNumeroValidationMessage} onInput={clearValidationMessage} />
+                            <span className='unit-suffix'>mg/dL</span>
+                        </div>
+                        <div className='unit-input-group'>
+                            <input type="number" min="0" step="any" placeholder="Presion arterial diastolica" value={presion_arterial} onChange={handlePresionArterialChange} onKeyDown={bloquearSignoNegativo} className='input-field input-con-unidad' required onInvalid={setNumeroValidationMessage} onInput={clearValidationMessage} />
+                            <span className='unit-suffix'>mmHg</span>
+                        </div>
+                        <div className='unit-input-group'>
+                            <input type="number" min="0" step="any" placeholder="Grosor de la piel" value={grosor_piel} onChange={handleGrosorPielChange} onKeyDown={bloquearSignoNegativo} className='input-field input-con-unidad' required onInvalid={setNumeroValidationMessage} onInput={clearValidationMessage} />
+                            <span className='unit-suffix'>mm</span>
+                        </div>
+                        <div className='unit-input-group'>
+                            <input type="number" min="0" step="any" placeholder="Nivel de insulina" value={nivel_insulina} onChange={handleNivelInsulinaChange} onKeyDown={bloquearSignoNegativo} className='input-field input-con-unidad' required onInvalid={setNumeroValidationMessage} onInput={clearValidationMessage} />
+                            <span className='unit-suffix'>mu/mL</span>
+                        </div>
+                        <div className='unit-input-group'>
+                            <input type="number" min="0" step="any" placeholder="Indice de masa corporal" value={indice_masa_corporal} onChange={handleIndiceMasaCorporalChange} onKeyDown={bloquearSignoNegativo} className='input-field input-con-unidad' required onInvalid={setNumeroValidationMessage} onInput={clearValidationMessage} />
+                            <span className='unit-suffix'>kg/m2</span>
+                        </div>
+                        <div className='unit-input-group'>
+                            <div className='pedigree-field-row'>
+                                <input type="number" min="0" max="2.50" step="any" placeholder="Funcion de herencia diabetica" value={herencia_diabetica} onChange={handleHerenciaDiabeticaChange} onKeyDown={bloquearSignoNegativo} className='input-field input-con-unidad pedigree-field-input' required onInvalid={setNumeroValidationMessage} onInput={clearValidationMessage} />
+                                <PedigreeCalculator onCalculated={handlePedigreeCalculated} />
                             </div>
-                            <div className='unit-input-group'>
-                                <input type="number" min="0" step="any" placeholder="Indice de glucosa" value={indice_glucosa} onChange={handleIndiceGlucosaChange} onKeyDown={bloquearSignoNegativo} className='input-field input-con-unidad' required onInvalid={setNumeroValidationMessage} onInput={clearValidationMessage} />
-                                <span className='unit-suffix'>mg/dL</span>
-                            </div>
-                            <div className='unit-input-group'>
-                                <input type="number" min="0" step="any" placeholder="Presion arterial diastolica" value={presion_arterial} onChange={handlePresionArterialChange} onKeyDown={bloquearSignoNegativo} className='input-field input-con-unidad' required onInvalid={setNumeroValidationMessage} onInput={clearValidationMessage} />
-                                <span className='unit-suffix'>mmHg</span>
-                            </div>
-                            <div className='unit-input-group'>
-                                <input type="number" min="0" step="any" placeholder="Grosor de la piel" value={grosor_piel} onChange={handleGrosorPielChange} onKeyDown={bloquearSignoNegativo} className='input-field input-con-unidad' required onInvalid={setNumeroValidationMessage} onInput={clearValidationMessage} />
-                                <span className='unit-suffix'>mm</span>
-                            </div>
-                            <div className='unit-input-group'>
-                                <input type="number" min="0" step="any" placeholder="Nivel de insulina" value={nivel_insulina} onChange={handleNivelInsulinaChange} onKeyDown={bloquearSignoNegativo} className='input-field input-con-unidad' required onInvalid={setNumeroValidationMessage} onInput={clearValidationMessage} />
-                                <span className='unit-suffix'>mu/mL</span>
-                            </div>
-                            <div className='unit-input-group'>
-                                <input type="number" min="0" step="any" placeholder="Indice de masa corporal" value={indice_masa_corporal} onChange={handleIndiceMasaCorporalChange} onKeyDown={bloquearSignoNegativo} className='input-field input-con-unidad' required onInvalid={setNumeroValidationMessage} onInput={clearValidationMessage} />
-                                <span className='unit-suffix'>kg/m2</span>
-                            </div>
-                            <div className='unit-input-group'>
-                                <div className='pedigree-field-row'>
-                                    <input type="number" min="0" max="2.50" step="any" placeholder="Funcion de herencia diabetica" value={herencia_diabetica} onChange={handleHerenciaDiabeticaChange} onKeyDown={bloquearSignoNegativo} className='input-field input-con-unidad pedigree-field-input' required onInvalid={setNumeroValidationMessage} onInput={clearValidationMessage} />
-                                    <PedigreeCalculator onCalculated={handlePedigreeCalculated} />
-                                </div>
-                                
-                            </div>
-                            <div className='unit-input-group'>
-                                <input type="number" min="0" placeholder="Edad" value={edad} onChange={handleEdadChange} onKeyDown={bloquearSignoNegativo} className='input-field input-con-unidad' required onInvalid={setNumeroValidationMessage} onInput={clearValidationMessage} />
-                                
-                            </div>
-                            <input type="submit" value="Enviar" className="boton-enviar" disabled={isSubmitting}/>
+
+                        </div>
+                        <div className='unit-input-group'>
+                            <input type="number" min="0" placeholder="Edad" value={edad} onChange={handleEdadChange} onKeyDown={bloquearSignoNegativo} className='input-field input-con-unidad' required onInvalid={setNumeroValidationMessage} onInput={clearValidationMessage} />
+
+                        </div>
+                        <input type="submit" value="Enviar" className="boton-enviar" disabled={isSubmitting} />
                     </form>
-               
+
                 </div>
-                <div className='contenedor-grafica'> 
+                <div className='contenedor-grafica'>
                     <h2>Resultado</h2>
                     <ProbabilityDonut probability={probability} />
                     {probability * 100 >= 50 ? (
@@ -407,10 +405,10 @@ function UsuarioPrincipal(){
                 <div className='contenedor-grafica-barra'>
                     <Barra glucosa={Number(indice_glucosa)} insulina={Number(nivel_insulina)} bmi={Number(indice_masa_corporal)} />
                 </div>
-            
-                
+
+
             </div>
-            
+
 
         </div>
 

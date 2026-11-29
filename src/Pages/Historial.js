@@ -1,6 +1,6 @@
 
 import TablaHistorial from "../Componentes/TablaHistorial"
-import {Navbar} from "../Componentes/Navbar"
+import { Navbar } from "../Componentes/Navbar"
 import "../css/historial.css"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getAll as getAllPacientes } from "../services/pacienteService";
@@ -37,76 +37,137 @@ const formatearFechaAnalisis = (fecha) => {
   return `${dia}/${mes}/${anio} ${pad(horas)}:${pad(minutos)}`;
 };
 
-function Historial(){
-const [datos, setDatos]= useState([]);
-const [nombreUsuario, setNombreUsuario] = useState('');
-const [loading, setLoading] = useState(true);
-const [pacientes, setPacientes] = useState([]);
-const [idPacienteSeleccionado, setIdPacienteSeleccionado] = useState('');
-const [busquedaPaciente, setBusquedaPaciente] = useState('');
-const [mostrarOpcionesPaciente, setMostrarOpcionesPaciente] = useState(false);
-const contenedorBuscadorRef = useRef(null);
-const [usuarioInfo, setUsuarioInfo] = useState({
-  nombre: 'Usuario',
-  apellido: 'No disponible',
-  telefono: 'No disponible',
-  cedula: 'No disponible',
-  direccion: 'No disponible'
-});
+const FILTROS_INICIALES = {
+  fechaInicio: "",
+  horaInicio: "",
+  fechaFin: "",
+  horaFin: "",
+};
 
-const pacientesFiltrados = useMemo(() => {
-  const termino = busquedaPaciente.trim().toLowerCase();
-  if (!termino) {
-    return pacientes;
-  }
-
-  return pacientes.filter((paciente) => {
-    const nombreCompleto = `${paciente.nombre || ''} ${paciente.apellido || ''}`.toLowerCase();
-    return nombreCompleto.includes(termino);
+function Historial() {
+  const [datos, setDatos] = useState([]);
+  const [nombreUsuario, setNombreUsuario] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [pacientes, setPacientes] = useState([]);
+  const [idPacienteSeleccionado, setIdPacienteSeleccionado] = useState('');
+  const [busquedaPaciente, setBusquedaPaciente] = useState('');
+  const [mostrarOpcionesPaciente, setMostrarOpcionesPaciente] = useState(false);
+  const [filtros, setFiltros] = useState(FILTROS_INICIALES);
+  const [filtrosAplicados, setFiltrosAplicados] = useState(FILTROS_INICIALES);
+  const [errorFiltro, setErrorFiltro] = useState('');
+  const contenedorBuscadorRef = useRef(null);
+  const [usuarioInfo, setUsuarioInfo] = useState({
+    nombre: 'Usuario',
+    apellido: 'No disponible',
+    telefono: 'No disponible',
+    cedula: 'No disponible',
+    direccion: 'No disponible'
   });
-}, [pacientes, busquedaPaciente]);
 
-const seleccionarPaciente = (pacienteSeleccionado) => {
-  const nuevoIdPaciente = String(pacienteSeleccionado.id_paciente || '');
-  const nombreCompleto = `${pacienteSeleccionado.nombre || ''} ${pacienteSeleccionado.apellido || ''}`.trim() || 'Usuario';
+  const pacientesFiltrados = useMemo(() => {
+    const termino = busquedaPaciente.trim().toLowerCase();
+    if (!termino) {
+      return pacientes;
+    }
 
-  setIdPacienteSeleccionado(nuevoIdPaciente);
-  localStorage.setItem('id_paciente_historial', nuevoIdPaciente);
-  setNombreUsuario(nombreCompleto);
-  setBusquedaPaciente(nombreCompleto);
-  setMostrarOpcionesPaciente(false);
-};
+    return pacientes.filter((paciente) => {
+      const nombreCompleto = `${paciente.nombre || ''} ${paciente.apellido || ''}`.toLowerCase();
+      return nombreCompleto.includes(termino);
+    });
+  }, [pacientes, busquedaPaciente]);
 
-const handleBusquedaPacienteChange = (event) => {
-  const nuevoValor = event.target.value;
-  setBusquedaPaciente(nuevoValor);
-  setMostrarOpcionesPaciente(true);
+  const seleccionarPaciente = (pacienteSeleccionado) => {
+    const nuevoIdPaciente = String(pacienteSeleccionado.id_paciente || '');
+    const nombreCompleto = `${pacienteSeleccionado.nombre || ''} ${pacienteSeleccionado.apellido || ''}`.trim() || 'Usuario';
 
-  if (!nuevoValor.trim()) {
-    setIdPacienteSeleccionado('');
-    localStorage.removeItem('id_paciente_historial');
-  }
-};
+    setIdPacienteSeleccionado(nuevoIdPaciente);
+    localStorage.setItem('id_paciente_historial', nuevoIdPaciente);
+    setNombreUsuario(nombreCompleto);
+    setBusquedaPaciente(nombreCompleto);
+    setMostrarOpcionesPaciente(false);
+    setFiltros(FILTROS_INICIALES);
+    setFiltrosAplicados(FILTROS_INICIALES);
+    setErrorFiltro('');
+  };
 
-const exportarHistorialXls = () => {
-  if (!datos.length) return;
+  const handleBusquedaPacienteChange = (event) => {
+    const nuevoValor = event.target.value;
+    setBusquedaPaciente(nuevoValor);
+    setMostrarOpcionesPaciente(true);
 
-  const blob = generateHistorialXlsBlob(datos, usuarioInfo, nombreUsuario || "usuario");
-  const fechaReporte = new Date().toISOString().split("T")[0];
-  const url = URL.createObjectURL(blob);
-  const nombre = (nombreUsuario || "usuario").replace(/\s+/g, "_").toLowerCase();
+    if (!nuevoValor.trim()) {
+      setIdPacienteSeleccionado('');
+      localStorage.removeItem('id_paciente_historial');
+      setFiltros(FILTROS_INICIALES);
+      setFiltrosAplicados(FILTROS_INICIALES);
+      setErrorFiltro('');
+    }
+  };
 
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `historial_${nombre}_${fechaReporte}.xls`;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
-};
+  const hayFiltrosEnFormulario = Boolean(
+    filtros.fechaInicio || filtros.horaInicio || filtros.fechaFin || filtros.horaFin
+  );
 
-const obtenerDatos=useCallback(async ()=>{
-  setLoading(true);
+  const hayFiltrosAplicados = Boolean(
+    filtrosAplicados.fechaInicio ||
+    filtrosAplicados.horaInicio ||
+    filtrosAplicados.fechaFin ||
+    filtrosAplicados.horaFin
+  );
+
+  const handleFiltroChange = (event) => {
+    const { name, value } = event.target;
+    setFiltros((prev) => ({ ...prev, [name]: value }));
+    if (errorFiltro) setErrorFiltro('');
+  };
+
+  const handleAplicarFiltros = (event) => {
+    event.preventDefault();
+    if (!idPacienteSeleccionado) return;
+
+    const { fechaInicio, horaInicio, fechaFin, horaFin } = filtros;
+
+    if (fechaInicio && fechaFin) {
+      const inicioComparar = `${fechaInicio}T${horaInicio || '00:00'}`;
+      const finComparar = `${fechaFin}T${horaFin || '23:59'}`;
+      if (inicioComparar > finComparar) {
+        setErrorFiltro('La fecha/hora "Desde" no puede ser mayor que "Hasta".');
+        return;
+      }
+    } else if (!fechaInicio && !fechaFin && horaInicio && horaFin && horaInicio > horaFin) {
+      setErrorFiltro('La hora "Desde" no puede ser mayor que la hora "Hasta".');
+      return;
+    }
+
+    setErrorFiltro('');
+    setFiltrosAplicados({ ...filtros });
+  };
+
+  const handleLimpiarFiltros = () => {
+    setFiltros(FILTROS_INICIALES);
+    setFiltrosAplicados(FILTROS_INICIALES);
+    setErrorFiltro('');
+  };
+
+  const exportarHistorialXls = () => {
+    if (!datos.length) return;
+
+    const blob = generateHistorialXlsBlob(datos, usuarioInfo, nombreUsuario || "usuario");
+    const fechaReporte = new Date().toISOString().split("T")[0];
+    const url = URL.createObjectURL(blob);
+    const nombre = (nombreUsuario || "usuario").replace(/\s+/g, "_").toLowerCase();
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `historial_${nombre}_${fechaReporte}.xls`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  const obtenerDatos = useCallback(async () => {
+    setLoading(true);
     try {
       if (!idPacienteSeleccionado) {
         setDatos([]);
@@ -122,7 +183,11 @@ const obtenerDatos=useCallback(async ()=>{
       }
 
       const idInstitucion = localStorage.getItem('id_institucion');
-      const { paciente, analisis } = await fetchFullHistorial(idPacienteSeleccionado, idInstitucion);
+      const { paciente, analisis } = await fetchFullHistorial(
+        idPacienteSeleccionado,
+        idInstitucion,
+        filtrosAplicados
+      );
 
       const pacienteObj = paciente || {};
       const nombreCompleto = `${pacienteObj.nombre || ''} ${pacienteObj.apellido || ''}`.trim();
@@ -157,11 +222,11 @@ const obtenerDatos=useCallback(async ()=>{
     } finally {
       setLoading(false);
     }
-}, [idPacienteSeleccionado])
+}, [idPacienteSeleccionado, filtrosAplicados])
 
-useEffect(()=>{
+useEffect(() => {
   obtenerDatos();
-},[obtenerDatos])
+}, [obtenerDatos])
 
 useEffect(() => {
   const handleClickFuera = (event) => {
@@ -196,8 +261,8 @@ useEffect(() => {
   // eslint-disable-next-line
 }, []);
 
-    return(
-         <div className="historial-page">
+return (
+  <div className="historial-page">
     <div className="historial-panel">
       <div className="historial-navbar">
         <Navbar />
@@ -279,6 +344,76 @@ useEffect(() => {
             <span className="value">{usuarioInfo.direccion}</span>
           </div>
         </div>
+        <form className="historial-filtros-form" onSubmit={handleAplicarFiltros}>
+          <div className="historial-filtros-grid">
+            <div className="historial-filtro-campo">
+              <label htmlFor="filtro-fecha-inicio">Fecha desde</label>
+              <input
+                id="filtro-fecha-inicio"
+                type="date"
+                name="fechaInicio"
+                value={filtros.fechaInicio}
+                onChange={handleFiltroChange}
+                disabled={!idPacienteSeleccionado || loading}
+              />
+            </div>
+            <div className="historial-filtro-campo">
+              <label htmlFor="filtro-hora-inicio">Hora desde</label>
+              <input
+                id="filtro-hora-inicio"
+                type="time"
+                name="horaInicio"
+                value={filtros.horaInicio}
+                onChange={handleFiltroChange}
+                disabled={!idPacienteSeleccionado || loading}
+              />
+            </div>
+            <div className="historial-filtro-campo">
+              <label htmlFor="filtro-fecha-fin">Fecha hasta</label>
+              <input
+                id="filtro-fecha-fin"
+                type="date"
+                name="fechaFin"
+                value={filtros.fechaFin}
+                onChange={handleFiltroChange}
+                disabled={!idPacienteSeleccionado || loading}
+              />
+            </div>
+            <div className="historial-filtro-campo">
+              <label htmlFor="filtro-hora-fin">Hora hasta</label>
+              <input
+                id="filtro-hora-fin"
+                type="time"
+                name="horaFin"
+                value={filtros.horaFin}
+                onChange={handleFiltroChange}
+                disabled={!idPacienteSeleccionado || loading}
+              />
+            </div>
+            <div className="historial-filtros-acciones">
+              <button
+                type="submit"
+                className="btn-filtrar-historial"
+                disabled={!idPacienteSeleccionado || loading}
+              >
+                Filtrar
+              </button>
+              <button
+                type="button"
+                className="btn-limpiar-filtros"
+                onClick={handleLimpiarFiltros}
+                disabled={loading || (!hayFiltrosEnFormulario && !hayFiltrosAplicados)}
+              >
+                Limpiar
+              </button>
+            </div>
+          </div>
+          {errorFiltro && (
+            <p className="historial-filtro-error" role="alert">
+              {errorFiltro}
+            </p>
+          )}
+        </form>
         <div className="historial-table-wrap">
           {loading ? (
             <div className="historial-loader" role="status" aria-live="polite">
@@ -288,13 +423,17 @@ useEffect(() => {
           ) : datos.length > 0 ? (
             <TablaHistorial data={datos} />
           ) : (
-            <p className="mensaje-vacio">No hay consultas realizadas por parte del usuario</p>
+            <p className="mensaje-vacio">
+              {hayFiltrosAplicados
+                ? "No hay consultas que coincidan con el filtro de fecha y hora seleccionado"
+                : "No hay consultas realizadas por parte del usuario"}
+            </p>
           )}
         </div>
       </div>
     </div>
   </div>
-    )
+)
 
 
 }

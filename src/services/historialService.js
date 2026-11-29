@@ -8,53 +8,83 @@ const escaparHtml = (valor) => String(valor ?? "")
   .replace(/"/g, "&quot;")
   .replace(/'/g, "&#39;");
 
-export async function getHistorialByPaciente(idPaciente) {
-  if (!idPaciente) return [];
-  const res = await getAnalisisByPaciente(idPaciente);
-  // Normalizar respuesta: algunos servicios devuelven { data: [...] } y otros ya devuelven el array
-  if (!res) return [];
-  if (Array.isArray(res)) return res;
-  if (res.data && Array.isArray(res.data)) return res.data;
-  return [];
-}
+  export function buildHistorialFilterPayload(filtros = {}) {
+    const {
+      fechaInicio = "",
+      horaInicio = "",
+      fechaFin = "",
+      horaFin = "",
+    } = filtros || {};
 
-export async function getPacienteInfo(idPaciente, idInstitucion) {
-  if (!idPaciente) return null;
-  if (!idInstitucion) return null;
-  const res = await getPacienteById(idPaciente, idInstitucion);
-  if (!res) return null;
-  if (Array.isArray(res)) return res[0] || null;
-  return res;
-}
+    const payload = {};
 
-export async function fetchFullHistorial(idPaciente, idInstitucion) {
-  const [pacienteRaw, analisisRaw] = await Promise.all([
-    getPacienteInfo(idPaciente, idInstitucion),
-    getHistorialByPaciente(idPaciente),
-  ]);
+    if (fechaInicio) {
+      payload.fecha_inicio = fechaInicio;
+      payload.fecha_hora_inicio = `${fechaInicio}T${horaInicio || "00:00"}:00`;
+    }
+    if (horaInicio) {
+      payload.hora_inicio = horaInicio;
+    }
 
-  return {
-    paciente: pacienteRaw || null,
-    analisis: Array.isArray(analisisRaw) ? analisisRaw : [],
-  };
-}
+    if (fechaFin) {
+      payload.fecha_fin = fechaFin;
+      payload.fecha_hora_fin = `${fechaFin}T${horaFin || "23:59"}:59`;
+    }
+    if (horaFin) {
+      payload.hora_fin = horaFin;
+    }
 
-export function generateHistorialXlsBlob(datos = [], usuarioInfo = {}, nombreUsuario = "usuario") {
-  const columnas = [
-    "Glucosa",
-    "Indice de masa corporal",
-    "Insulina",
-    "Numero de embarazos",
-    "Presion arterial",
-    "Grosor de piel",
-    "Funcion de herencia",
-    "Edad",
-    "Probabilidad de diabetes",
-    "Fecha de analisis",
-  ];
+    return payload;
+  }
 
-  const filasHtml = datos
-    .map((historial) => `
+  export async function getHistorialByPaciente(idPaciente, filtros = {}) {
+    if (!idPaciente) return [];
+    const payload = buildHistorialFilterPayload(filtros);
+    const res = await getAnalisisByPaciente(idPaciente, payload);
+    // Normalizar respuesta: algunos servicios devuelven { data: [...] } y otros ya devuelven el array
+    if (!res) return [];
+    if (Array.isArray(res)) return res;
+    if (res.data && Array.isArray(res.data)) return res.data;
+    return [];
+  }
+
+  export async function getPacienteInfo(idPaciente, idInstitucion) {
+    if (!idPaciente) return null;
+    if (!idInstitucion) return null;
+    const res = await getPacienteById(idPaciente, idInstitucion);
+    if (!res) return null;
+    if (Array.isArray(res)) return res[0] || null;
+    return res;
+  }
+
+    export async function fetchFullHistorial(idPaciente, idInstitucion, filtros = {}) {
+      const [pacienteRaw, analisisRaw] = await Promise.all([
+        getPacienteInfo(idPaciente, idInstitucion),
+        getHistorialByPaciente(idPaciente, filtros),
+      ]);
+
+      return {
+        paciente: pacienteRaw || null,
+        analisis: Array.isArray(analisisRaw) ? analisisRaw : [],
+      };
+    }
+
+    export function generateHistorialXlsBlob(datos = [], usuarioInfo = {}, nombreUsuario = "usuario") {
+      const columnas = [
+        "Glucosa",
+        "Indice de masa corporal",
+        "Insulina",
+        "Numero de embarazos",
+        "Presion arterial",
+        "Grosor de piel",
+        "Funcion de herencia",
+        "Edad",
+        "Probabilidad de diabetes",
+        "Fecha de analisis",
+      ];
+
+      const filasHtml = datos
+        .map((historial) => `
       <tr>
         <td>${escaparHtml(historial.glucosa)}</td>
         <td>${escaparHtml(historial.indice_de_masa_corporal)}</td>
@@ -68,11 +98,11 @@ export function generateHistorialXlsBlob(datos = [], usuarioInfo = {}, nombreUsu
         <td>${escaparHtml(historial.fecha_de_analisis)}</td>
       </tr>
     `)
-    .join("");
+        .join("");
 
-  const fechaReporte = new Date().toISOString().split("T")[0];
+      const fechaReporte = new Date().toISOString().split("T")[0];
 
-  const contenidoHtml = `
+      const contenidoHtml = `
     <html>
       <head>
         <meta charset="UTF-8" />
@@ -115,16 +145,17 @@ export function generateHistorialXlsBlob(datos = [], usuarioInfo = {}, nombreUsu
     </html>
   `;
 
-  const blob = new Blob(["\ufeff", contenidoHtml], {
-    type: "application/vnd.ms-excel;charset=utf-8;",
-  });
+      const blob = new Blob(["\ufeff", contenidoHtml], {
+        type: "application/vnd.ms-excel;charset=utf-8;",
+      });
 
-  return blob;
-}
+      return blob;
+    }
 
-export default {
-  getHistorialByPaciente,
-  getPacienteInfo,
-  fetchFullHistorial,
-  generateHistorialXlsBlob,
-};
+    export default {
+      buildHistorialFilterPayload,
+      getHistorialByPaciente,
+      getPacienteInfo,
+      fetchFullHistorial,
+      generateHistorialXlsBlob,
+    };
