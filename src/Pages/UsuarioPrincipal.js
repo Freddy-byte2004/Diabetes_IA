@@ -102,9 +102,13 @@ function UsuarioPrincipal() {
         const idSeleccionado = String(pacienteSeleccionado.id_paciente || '');
         const nombreCompleto = `${pacienteSeleccionado.nombre || ''} ${pacienteSeleccionado.apellido || ''}`.trim() || 'Paciente';
         const sexoSeleccionado = String(pacienteSeleccionado.sexo || '').trim().toLowerCase();
+        const edadSeleccionada = pacienteSeleccionado.edad !== undefined && pacienteSeleccionado.edad !== null
+            ? String(pacienteSeleccionado.edad)
+            : '';
         setId_paciente(idSeleccionado);
         setBusquedaPaciente(nombreCompleto);
         setMostrarOpcionesPaciente(false);
+        setEdad(edadSeleccionada);
         if (sexoSeleccionado === 'masculino' || sexoSeleccionado === 'm') {
             setN_embarazos('0');
         } else if (esPacienteMasculino) {
@@ -115,6 +119,7 @@ function UsuarioPrincipal() {
     function handlePacienteBusquedaChange(event) {
         setBusquedaPaciente(event.target.value);
         setId_paciente('');
+        setEdad('');
         setMostrarOpcionesPaciente(true);
         if (esPacienteMasculino) {
             setN_embarazos('');
@@ -149,10 +154,6 @@ function UsuarioPrincipal() {
         setHerencia_diabetica(String(value));
     }
 
-    function handleEdadChange(event) {
-        setEdad(event.target.value);
-
-    }
     useEffect(() => {
         async function cargarDatosIniciales() {
             try {
@@ -385,7 +386,7 @@ function UsuarioPrincipal() {
 
                         </div>
                         <div className='unit-input-group'>
-                            <input type="number" min="0" placeholder="Edad" value={edad} onChange={handleEdadChange} onKeyDown={bloquearSignoNegativo} className='input-field input-con-unidad' required onInvalid={setNumeroValidationMessage} onInput={clearValidationMessage} />
+                            <input type="number" min="0" placeholder="Edad" value={edad} readOnly aria-readonly="true" className='input-field input-con-unidad' required onInvalid={setNumeroValidationMessage} onInput={clearValidationMessage} />
 
                         </div>
                         <input type="submit" value="Enviar" className="boton-enviar" disabled={isSubmitting} />
