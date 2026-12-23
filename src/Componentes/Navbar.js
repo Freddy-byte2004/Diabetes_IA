@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { AiFillHome, AiFillClockCircle, AiFillProfile, AiFillCloseCircle, AiOutlineTeam } from "react-icons/ai";
 function cerrarSesion(){
     localStorage.removeItem('token');
+    localStorage.removeItem('institucion_info');
 }
 function Navbar() {
     return(

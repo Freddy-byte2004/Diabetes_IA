@@ -20,8 +20,72 @@ export async function updateUsuario(id, payload) {
   return res.data;
 }
 
-export default {
+const INSTITUCION_CACHE_KEY = "institucion_info";
+
+export function guardarInstitucionCache(info) {
+  if (!info) return;
+  try {
+    localStorage.setItem(INSTITUCION_CACHE_KEY, JSON.stringify({
+      id_usuario: info.id_usuario || "",
+      nombre: info.nombre || "",
+      direccion: info.direccion || "",
+      telefono: info.telefono || "",
+      correo: info.correo || localStorage.getItem("correo_usuario") || "",
+    }));
+  } catch (err) {
+    console.warn("No se pudo guardar cache de institucion:", err);
+  }
+}
+
+export function obtenerInstitucionCache() {
+  try {
+    const raw = localStorage.getItem(INSTITUCION_CACHE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function getInstitucionActual() {
+  const correo = localStorage.getItem("correo_usuario");
+  const idInstitucion = localStorage.getItem("id_institucion");
+
+  let usuarioData = null;
+
+  if (correo) {
+    const usuarioPorCorreo = await getByCorreo(correo);
+    if (usuarioPorCorreo && usuarioPorCorreo.id_usuario) {
+      usuarioData = await getById(usuarioPorCorreo.id_usuario);
+    }
+  }
+
+  if (!usuarioData && idInstitucion) {
+    usuarioData = await getById(idInstitucion);
+  }
+
+  if (!usuarioData) {
+    return obtenerInstitucionCache();
+  }
+
+  const normalizado = {
+    id_usuario: usuarioData.id_usuario,
+    nombre: usuarioData.nombre || "",
+    direccion: usuarioData.direccion || "",
+    telefono: usuarioData.telefono || "",
+    correo: usuarioData.correo || correo || "",
+  };
+
+  guardarInstitucionCache(normalizado);
+  return normalizado;
+}
+
+const usuarioService = {
   getByCorreo,
   getById,
   updateUsuario,
+  getInstitucionActual,
+  guardarInstitucionCache,
+  obtenerInstitucionCache,
 };
+
+export default usuarioService;

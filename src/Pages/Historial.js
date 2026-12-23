@@ -5,6 +5,7 @@ import "../css/historial.css"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getAll as getAllPacientes } from "../services/pacienteService";
 import { fetchFullHistorial, generateHistorialXlsBlob } from "../services/historialService";
+import { getInstitucionActual, obtenerInstitucionCache } from "../services/usuarioService";
 
 const formatearFechaAnalisis = (fecha) => {
   if (!fecha) return "No disponible";
@@ -56,6 +57,7 @@ function Historial() {
   const [filtrosAplicados, setFiltrosAplicados] = useState(FILTROS_INICIALES);
   const [errorFiltro, setErrorFiltro] = useState('');
   const contenedorBuscadorRef = useRef(null);
+  const [institucionInfo, setInstitucionInfo] = useState(() => obtenerInstitucionCache());
   const [usuarioInfo, setUsuarioInfo] = useState({
     nombre: 'Usuario',
     apellido: 'No disponible',
@@ -152,7 +154,7 @@ function Historial() {
   const exportarHistorialXls = () => {
     if (!datos.length) return;
 
-    const blob = generateHistorialXlsBlob(datos, usuarioInfo, nombreUsuario || "usuario");
+    const blob = generateHistorialXlsBlob(datos, usuarioInfo, nombreUsuario || "usuario", institucionInfo);
     const fechaReporte = new Date().toISOString().split("T")[0];
     const url = URL.createObjectURL(blob);
     const nombre = (nombreUsuario || "usuario").replace(/\s+/g, "_").toLowerCase();
@@ -244,11 +246,17 @@ useEffect(() => {
 useEffect(() => {
   // Limpiar selección previa al cargar el módulo
   localStorage.removeItem('id_paciente_historial');
-  const cargarPacientes = async () => {
+  const cargarDatosIniciales = async () => {
     try {
       const idInstitucion = localStorage.getItem('id_institucion');
-      const pacientesData = await getAllPacientes(idInstitucion);
+      const [pacientesData, institucionData] = await Promise.all([
+        getAllPacientes(idInstitucion),
+        getInstitucionActual().catch(() => obtenerInstitucionCache())
+      ]);
       setPacientes(pacientesData);
+      if (institucionData) {
+        setInstitucionInfo(institucionData);
+      }
       // No seleccionar ningún paciente por defecto
       setIdPacienteSeleccionado('');
       setBusquedaPaciente('');
@@ -257,7 +265,7 @@ useEffect(() => {
       setPacientes([]);
     }
   };
-  cargarPacientes();
+  cargarDatosIniciales();
   // eslint-disable-next-line
 }, []);
 

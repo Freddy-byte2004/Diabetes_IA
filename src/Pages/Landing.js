@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { FaArrowRight, FaBrain, FaDatabase, FaFacebookF, FaHeartbeat, FaInstagram, FaLaptopMedical, FaStethoscope } from 'react-icons/fa';
+import ScreeningDemoModal from '../Componentes/ScreeningDemoModal';
 import '../css/landing.css';
 
 function Reveal({ children, className = '', delay = 0 }) {
@@ -81,8 +82,8 @@ function Landing() {
     const reduceMotion = useReducedMotion();
     const [isLowPerf, setIsLowPerf] = useState(false);
     const [screeningState, setScreeningState] = useState('idle');
-    const [resultText, setResultText] = useState('Simulación lista para mostrar una probabilidad orientativa en menos de 5 minutos.');
-    const timeoutRef = useRef(null);
+    const [demoModalOpen, setDemoModalOpen] = useState(false);
+    const [resultText, setResultText] = useState('Prueba el tamizaje interactivo con casos de ejemplo o tus propios datos orientativos.');
     const logoSrc = `${process.env.PUBLIC_URL}/Logo.png`;
 
     const blobs = [
@@ -116,28 +117,15 @@ function Landing() {
         setIsLowPerf(coarsePointer || reduced || lowMemory || lowCpu);
     }, []);
 
-    useEffect(() => {
-        return () => {
-            if (timeoutRef.current) {
-                window.clearTimeout(timeoutRef.current);
-            }
-        };
-    }, []);
-
     const performanceMode = reduceMotion || isLowPerf;
 
     const handleScreeningDemo = () => {
-        if (timeoutRef.current) {
-            window.clearTimeout(timeoutRef.current);
-        }
+        setDemoModalOpen(true);
+    };
 
-        setScreeningState('processing');
-        setResultText('Procesando variables clínicas con un flujo de tamizaje académico...');
-
-        timeoutRef.current = window.setTimeout(() => {
-            setScreeningState('success');
-            setResultText('Resultado estimado: riesgo moderado detectado. Se recomienda evaluación médica y seguimiento preventivo.');
-        }, 2800);
+    const handleDemoResult = (res) => {
+        setScreeningState('success');
+        setResultText(`Última prueba: ${res.porcentaje}% (${res.nivel}). ${res.nota}`);
     };
 
 
@@ -475,6 +463,12 @@ function Landing() {
                     <p>DiabetesIA - Innovación responsable en salud. 2026</p>
                 </div>
             </footer>
+
+            <ScreeningDemoModal
+                isOpen={demoModalOpen}
+                onClose={() => setDemoModalOpen(false)}
+                onResult={handleDemoResult}
+            />
         </main>
     );
 }
