@@ -72,30 +72,10 @@ function Perfil() {
     cargarDatos();
   }, [cargarDatos]);
 
-  const resumenPacientes = useMemo(() => {
-    const total = pacientes.length;
-    let masculino = 0;
-    let femenino = 0;
-
-    pacientes.forEach((paciente) => {
-      const sexo = String(paciente.sexo || "").trim().toLowerCase();
-      if (sexo === "masculino" || sexo === "m") {
-        masculino += 1;
-      } else if (sexo === "femenino" || sexo === "f") {
-        femenino += 1;
-      }
-    });
-
-    const recientes = [...pacientes]
+  const pacientesRecientes = useMemo(() => {
+    return [...pacientes]
       .sort((a, b) => Number(b.id_paciente || 0) - Number(a.id_paciente || 0))
       .slice(0, 4);
-
-    return {
-      total,
-      masculino,
-      femenino,
-      recientes,
-    };
   }, [pacientes]);
 
   const hayCambios = useMemo(() => {
@@ -197,17 +177,6 @@ function Perfil() {
               <h1>Perfil de la Institución</h1>
               <p>Administra los datos institucionales que aparecen en los reportes clínicos descargables.</p>
             </div>
-            <div className="perfil-quick-actions">
-              <Link to="/dashboard" className="perfil-action-btn perfil-action-primary">
-                Nuevo análisis
-              </Link>
-              <Link to="/pacientes" className="perfil-action-btn">
-                Ver pacientes
-              </Link>
-              <Link to="/historial" className="perfil-action-btn">
-                Ver historial
-              </Link>
-            </div>
           </div>
 
           {loading ? (
@@ -217,21 +186,6 @@ function Perfil() {
             </div>
           ) : (
             <div className="perfil-content">
-              <section className="perfil-summary-grid" aria-label="Resumen institucional">
-                <div className="perfil-kpi-card">
-                  <span className="perfil-kpi-label">Pacientes registrados</span>
-                  <strong className="perfil-kpi-value">{resumenPacientes.total}</strong>
-                </div>
-                <div className="perfil-kpi-card">
-                  <span className="perfil-kpi-label">Femenino</span>
-                  <strong className="perfil-kpi-value">{resumenPacientes.femenino}</strong>
-                </div>
-                <div className="perfil-kpi-card">
-                  <span className="perfil-kpi-label">Masculino</span>
-                  <strong className="perfil-kpi-value">{resumenPacientes.masculino}</strong>
-                </div>
-              </section>
-
               <div className="perfil-two-col">
                 <section className="perfil-card perfil-form-card">
                   <div className="perfil-card-head">
@@ -324,9 +278,9 @@ function Perfil() {
                     </Link>
                   </div>
 
-                  {resumenPacientes.recientes.length > 0 ? (
+                  {pacientesRecientes.length > 0 ? (
                     <ul className="perfil-recent-list">
-                      {resumenPacientes.recientes.map((paciente) => {
+                      {pacientesRecientes.map((paciente) => {
                         const nombreCompleto = `${paciente.nombre || ""} ${paciente.apellido || ""}`.trim() || "Paciente";
                         return (
                           <li key={paciente.id_paciente} className="perfil-recent-item">
